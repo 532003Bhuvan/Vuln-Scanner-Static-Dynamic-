@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vulnerability Scan Report — 4a4f34ac</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #f8f9fa; color: #212529; }
+    .header { background: linear-gradient(135deg,#1a1a2e,#16213e); color: white; padding: 30px 40px; }
+    .header h1 { margin: 0 0 5px; font-size: 28px; }
+    .header p { margin: 0; opacity: 0.7; font-size: 14px; }
+    .summary { display: flex; gap: 16px; padding: 24px 40px; flex-wrap: wrap; }
+    .stat { background: white; border-radius: 8px; padding: 16px 24px; text-align: center;
+             box-shadow: 0 2px 8px rgba(0,0,0,0.08); min-width: 100px; }
+    .stat .num { font-size: 32px; font-weight: bold; }
+    .stat .lbl { font-size: 13px; color: #6c757d; margin-top: 4px; }
+    .stat.crit .num { color: #dc3545; }
+    .stat.high .num { color: #fd7e14; }
+    .stat.med  .num { color: #ffc107; }
+    .stat.low  .num { color: #28a745; }
+    .content { padding: 0 40px 40px; }
+    table { width: 100%; border-collapse: collapse; background: white;
+             box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden; }
+    th { background: #343a40; color: white; padding: 10px 8px; font-size: 12px;
+          text-align: left; white-space: nowrap; }
+    td { padding: 8px; font-size: 12px; border-bottom: 1px solid #dee2e6; vertical-align: top; }
+    tr:hover td { background: #f1f3f5; }
+    code { background: #f8f9fa; padding: 1px 4px; border-radius: 3px; font-family: monospace; }
+    .meta { padding: 0 40px 16px; font-size: 13px; color: #6c757d; }
+    h2 { padding: 0 40px; color: #343a40; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>&#x1F6E1; Code Vulnerability Scan Report</h1>
+    <p>Scan ID: 4a4f34ac &nbsp;|&nbsp;
+       Target: vulnerability_rules_engine.py &nbsp;|&nbsp;
+       2026-06-01T07:24:50.754023+00:00</p>
+  </div>
+
+  <div class="summary">
+    <div class="stat"><div class="num">1</div><div class="lbl">Files Scanned</div></div>
+    <div class="stat"><div class="num">27</div><div class="lbl">Total Findings</div></div>
+    <div class="stat crit"><div class="num">14</div><div class="lbl">CRITICAL</div></div>
+    <div class="stat high"><div class="num">13</div><div class="lbl">HIGH</div></div>
+    <div class="stat med"><div class="num">0</div><div class="lbl">MEDIUM</div></div>
+    <div class="stat low"><div class="num">0</div><div class="lbl">LOW</div></div>
+  </div>
+
+  <div class="meta">
+    Rules sourced from 321 SKILL.md files &bull;
+    Mapped to OWASP Top 10 (2021), MITRE ATT&CK, CWE, NIST CSF
+  </div>
+
+  <h2>Findings</h2>
+  <div class="content">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Severity</th><th>Rule ID</th><th>Rule Name</th>
+          <th>Category</th><th>File</th><th>Line</th><th>Code Snippet</th>
+          <th>OWASP</th><th>MITRE ATT&CK</th><th>CWE</th><th>Remediation</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>1</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>NOSQL-001</code></td>
+          <td>NoSQL Injection — MongoDB Operator in User Input</td>
+          <td>NoSQL Injection</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>167</td>
+          <td><code style="font-size:11px">&quot;MongoDB query operators ($ne, $gt, $regex, $where, $exists) found in &quot;</code></td>
+          <td style="font-size:11px">A03:2021 – Injection</td>
+          <td style="font-size:11px">T1190</td>
+          <td style="font-size:11px">CWE-943</td>
+          <td style="font-size:11px;color:#1a5276">Sanitize and validate all input types before passing to MongoDB. Use mongoose schema validation. Disable $where and mapR...</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>NOSQL-001</code></td>
+          <td>NoSQL Injection — MongoDB Operator in User Input</td>
+          <td>NoSQL Injection</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>169</td>
+          <td><code style="font-size:11px">&quot;authentication (username[$ne]=x), extract all records, or execute &quot;</code></td>
+          <td style="font-size:11px">A03:2021 – Injection</td>
+          <td style="font-size:11px">T1190</td>
+          <td style="font-size:11px">CWE-943</td>
+          <td style="font-size:11px;color:#1a5276">Sanitize and validate all input types before passing to MongoDB. Use mongoose schema validation. Disable $where and mapR...</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>NOSQL-001</code></td>
+          <td>NoSQL Injection — MongoDB Operator in User Input</td>
+          <td>NoSQL Injection</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>170</td>
+          <td><code style="font-size:11px">&quot;server-side JavaScript via $where.&quot;</code></td>
+          <td style="font-size:11px">A03:2021 – Injection</td>
+          <td style="font-size:11px">T1190</td>
+          <td style="font-size:11px">CWE-943</td>
+          <td style="font-size:11px;color:#1a5276">Sanitize and validate all input types before passing to MongoDB. Use mongoose schema validation. Disable $where and mapR...</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>NOSQL-001</code></td>
+          <td>NoSQL Injection — MongoDB Operator in User Input</td>
+          <td>NoSQL Injection</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>174</td>
+          <td><code style="font-size:11px">&quot;Use mongoose schema validation. Disable $where and mapReduce in production. &quot;</code></td>
+          <td style="font-size:11px">A03:2021 – Injection</td>
+          <td style="font-size:11px">T1190</td>
+          <td style="font-size:11px">CWE-943</td>
+          <td style="font-size:11px;color:#1a5276">Sanitize and validate all input types before passing to MongoDB. Use mongoose schema validation. Disable $where and mapR...</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>XXE-001</code></td>
+          <td>XXE — XML External Entity Processing Enabled</td>
+          <td>XML External Entity (XXE)</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>349</td>
+          <td><code style="font-size:11px">&quot;remediation&quot;: &quot;Replace with createElement/appendChild or DOMParser. Never call </code></td>
+          <td style="font-size:11px">A05:2021 – Security Misconfiguration</td>
+          <td style="font-size:11px">T1190</td>
+          <td style="font-size:11px">CWE-611</td>
+          <td style="font-size:11px;color:#1a5276">Disable external entity processing: lxml: parser=etree.XMLParser(resolve_entities=False, no_network=True). Java: factory...</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>SSRF-002</code></td>
+          <td>SSRF — Cloud Metadata Endpoint Access</td>
+          <td>Server-Side Request Forgery</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>448</td>
+          <td><code style="font-size:11px">&quot;Attackers redirect requests to internal services (169.254.169.254 &quot;</code></td>
+          <td style="font-size:11px">A10:2021 – Server-Side Request Forgery</td>
+          <td style="font-size:11px">T1552.005 – Cloud Instance Metadata API</td>
+          <td style="font-size:11px">CWE-918</td>
+          <td style="font-size:11px;color:#1a5276">Enforce IMDSv2 on AWS (require session tokens). Block metadata IPs at network level for application traffic....</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>SSRF-002</code></td>
+          <td>SSRF — Cloud Metadata Endpoint Access</td>
+          <td>Server-Side Request Forgery</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>473</td>
+          <td><code style="font-size:11px">&quot;AWS (169.254.169.254), GCP (metadata.google.internal), Azure (169.254.169.254).</code></td>
+          <td style="font-size:11px">A10:2021 – Server-Side Request Forgery</td>
+          <td style="font-size:11px">T1552.005 – Cloud Instance Metadata API</td>
+          <td style="font-size:11px">CWE-918</td>
+          <td style="font-size:11px;color:#1a5276">Enforce IMDSv2 on AWS (require session tokens). Block metadata IPs at network level for application traffic....</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>CRYPTO-003</code></td>
+          <td>TLS — Disabled Certificate Verification</td>
+          <td>Cryptographic Failure</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>729</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(verify\s*=\s*False|ssl_verify\s*=\s*False|VERIFY_PEER\s*=\s*false|</code></td>
+          <td style="font-size:11px">A02:2021 – Cryptographic Failures</td>
+          <td style="font-size:11px">T1557 – Adversary-in-the-Middle</td>
+          <td style="font-size:11px">CWE-295</td>
+          <td style="font-size:11px;color:#1a5276">Never disable certificate verification in production. Use proper CA bundles and certificate pinning for critical connect...</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>DESER-003</code></td>
+          <td>Insecure Deserialization — YAML Load with User Input</td>
+          <td>Insecure Deserialization</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>789</td>
+          <td><code style="font-size:11px">&quot;description&quot;: &quot;yaml.load() without Loader=yaml.SafeLoader executes arbitrary Py</code></td>
+          <td style="font-size:11px">A08:2021 – Software and Data Integrity Failures</td>
+          <td style="font-size:11px">T1059</td>
+          <td style="font-size:11px">CWE-502</td>
+          <td style="font-size:11px;color:#1a5276">Use yaml.safe_load() (Python) or YAML.safe_load (Ruby) for all untrusted YAML content....</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>XXE-001</code></td>
+          <td>XXE — XML External Entity Processing Enabled</td>
+          <td>XML External Entity (XXE)</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>930</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(etree\.parse|parseString|xmltodict\.parse|lxml\.etree|ElementTree\</code></td>
+          <td style="font-size:11px">A05:2021 – Security Misconfiguration</td>
+          <td style="font-size:11px">T1190</td>
+          <td style="font-size:11px">CWE-611</td>
+          <td style="font-size:11px;color:#1a5276">Disable external entity processing: lxml: parser=etree.XMLParser(resolve_entities=False, no_network=True). Java: factory...</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>HEAP-001</code></td>
+          <td>Heap Spray — NOP Sled Pattern in Binary/Code</td>
+          <td>Memory Exploitation</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1241</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(\\x90{8,}|0x90909090|\\x0c\\x0c\\x0c\\x0c)&#x27;,</code></td>
+          <td style="font-size:11px">N/A — Memory Security</td>
+          <td style="font-size:11px">T1203 – Exploitation for Client Execution</td>
+          <td style="font-size:11px">CWE-119</td>
+          <td style="font-size:11px;color:#1a5276">Analyze the binary for shellcode. Enable DEP/ASLR. Use memory-safe languages. Deploy browser exploit mitigations (CFG, S...</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>AD-001</code></td>
+          <td>AD Attack — DCSync Indicators</td>
+          <td>Active Directory Attacks</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1345</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(DS-Replication-Get-Changes|GetNCChanges|drsuapi\.DsGetNCChanges|mi</code></td>
+          <td style="font-size:11px">N/A — Active Directory Security</td>
+          <td style="font-size:11px">T1003.006 – DCSync</td>
+          <td style="font-size:11px">N/A</td>
+          <td style="font-size:11px;color:#1a5276">Audit accounts with DS-Replication-Get-Changes rights (Event 4662). Remove unnecessary replication permissions. Monitor ...</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>AD-001</code></td>
+          <td>AD Attack — DCSync Indicators</td>
+          <td>Active Directory Attacks</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1353</td>
+          <td><code style="font-size:11px">&quot;remediation&quot;: &quot;Audit accounts with DS-Replication-Get-Changes rights (Event 466</code></td>
+          <td style="font-size:11px">N/A — Active Directory Security</td>
+          <td style="font-size:11px">T1003.006 – DCSync</td>
+          <td style="font-size:11px">N/A</td>
+          <td style="font-size:11px;color:#1a5276">Audit accounts with DS-Replication-Get-Changes rights (Event 4662). Remove unnecessary replication permissions. Monitor ...</td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td><span style="background:#dc3545;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">CRITICAL</span></td>
+          <td><code>CLOUD-001</code></td>
+          <td>Cloud Misconfiguration — Public S3 Bucket ACL</td>
+          <td>Cloud Misconfiguration</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1391</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(ACL\s*=\s*[&quot;\&#x27;]public-read|PublicAccessBlockConfiguration.*false|p</code></td>
+          <td style="font-size:11px">A05:2021 – Security Misconfiguration</td>
+          <td style="font-size:11px">T1530 – Data from Cloud Storage</td>
+          <td style="font-size:11px">CWE-732</td>
+          <td style="font-size:11px;color:#1a5276">Enable S3 Block Public Access at account level. Audit bucket policies. Use pre-signed URLs for authorized sharing instea...</td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>PATH-002</code></td>
+          <td>Path Traversal — Directory Traversal Sequence in Input</td>
+          <td>Path Traversal</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>402</td>
+          <td><code style="font-size:11px">&quot;File open() called with user-controlled path. Attackers inject ../ &quot;</code></td>
+          <td style="font-size:11px">A01:2021 – Broken Access Control</td>
+          <td style="font-size:11px">T1083</td>
+          <td style="font-size:11px">CWE-22</td>
+          <td style="font-size:11px;color:#1a5276">Validate and normalize file paths before use. Reject inputs containing ../ sequences....</td>
+        </tr>
+        <tr>
+          <td>16</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>PATH-002</code></td>
+          <td>Path Traversal — Directory Traversal Sequence in Input</td>
+          <td>Path Traversal</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>421</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(\.\./|\.\.\\|%2e%2e%2f|%2e%2e/|\.\.%2f)&#x27;,</code></td>
+          <td style="font-size:11px">A01:2021 – Broken Access Control</td>
+          <td style="font-size:11px">T1083</td>
+          <td style="font-size:11px">CWE-22</td>
+          <td style="font-size:11px;color:#1a5276">Validate and normalize file paths before use. Reject inputs containing ../ sequences....</td>
+        </tr>
+        <tr>
+          <td>17</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>PATH-002</code></td>
+          <td>Path Traversal — Directory Traversal Sequence in Input</td>
+          <td>Path Traversal</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>425</td>
+          <td><code style="font-size:11px">&quot;remediation&quot;: &quot;Validate and normalize file paths before use. Reject inputs cont</code></td>
+          <td style="font-size:11px">A01:2021 – Broken Access Control</td>
+          <td style="font-size:11px">T1083</td>
+          <td style="font-size:11px">CWE-22</td>
+          <td style="font-size:11px;color:#1a5276">Validate and normalize file paths before use. Reject inputs containing ../ sequences....</td>
+        </tr>
+        <tr>
+          <td>18</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>CRYPTO-001</code></td>
+          <td>Weak Hashing — MD5 / SHA1 for Security</td>
+          <td>Cryptographic Failure</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>694</td>
+          <td><code style="font-size:11px">&quot;name&quot;: &quot;Weak Hashing — MD5 / SHA1 for Security&quot;,</code></td>
+          <td style="font-size:11px">A02:2021 – Cryptographic Failures</td>
+          <td style="font-size:11px">T1040 – Network Sniffing</td>
+          <td style="font-size:11px">CWE-327</td>
+          <td style="font-size:11px;color:#1a5276">Use bcrypt/scrypt/Argon2id for passwords. Use SHA-256/SHA-3 for integrity. Use HMAC-SHA256 for authentication....</td>
+        </tr>
+        <tr>
+          <td>19</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>CRYPTO-001</code></td>
+          <td>Weak Hashing — MD5 / SHA1 for Security</td>
+          <td>Cryptographic Failure</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>697</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;\b(md5|sha1|sha\s*\(\s*[&quot;\&#x27;]SHA-?1[&quot;\&#x27;])\b&#x27;,</code></td>
+          <td style="font-size:11px">A02:2021 – Cryptographic Failures</td>
+          <td style="font-size:11px">T1040 – Network Sniffing</td>
+          <td style="font-size:11px">CWE-327</td>
+          <td style="font-size:11px;color:#1a5276">Use bcrypt/scrypt/Argon2id for passwords. Use SHA-256/SHA-3 for integrity. Use HMAC-SHA256 for authentication....</td>
+        </tr>
+        <tr>
+          <td>20</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>CRYPTO-001</code></td>
+          <td>Weak Hashing — MD5 / SHA1 for Security</td>
+          <td>Cryptographic Failure</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>700</td>
+          <td><code style="font-size:11px">&quot;description&quot;: &quot;MD5 and SHA-1 are cryptographically broken. Do not use for passw</code></td>
+          <td style="font-size:11px">A02:2021 – Cryptographic Failures</td>
+          <td style="font-size:11px">T1040 – Network Sniffing</td>
+          <td style="font-size:11px">CWE-327</td>
+          <td style="font-size:11px;color:#1a5276">Use bcrypt/scrypt/Argon2id for passwords. Use SHA-256/SHA-3 for integrity. Use HMAC-SHA256 for authentication....</td>
+        </tr>
+        <tr>
+          <td>21</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>MISCONFIG-001</code></td>
+          <td>Security Misconfiguration — Debug Mode Enabled in Production</td>
+          <td>Security Misconfiguration</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>856</td>
+          <td><code style="font-size:11px">&quot;remediation&quot;: &quot;Set DEBUG=False in production. Use environment-specific configur</code></td>
+          <td style="font-size:11px">A05:2021 – Security Misconfiguration</td>
+          <td style="font-size:11px">T1082 – System Information Discovery</td>
+          <td style="font-size:11px">CWE-16</td>
+          <td style="font-size:11px;color:#1a5276">Set DEBUG=False in production. Use environment-specific configuration files. Never hardcode DEBUG=True....</td>
+        </tr>
+        <tr>
+          <td>22</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>MISCONFIG-002</code></td>
+          <td>Security Misconfiguration — CORS Wildcard Origin</td>
+          <td>Security Misconfiguration</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>872</td>
+          <td><code style="font-size:11px">&quot;remediation&quot;: &quot;Whitelist specific trusted origins. Never combine Access-Control</code></td>
+          <td style="font-size:11px">A05:2021 – Security Misconfiguration</td>
+          <td style="font-size:11px">T1189</td>
+          <td style="font-size:11px">CWE-942</td>
+          <td style="font-size:11px;color:#1a5276">Whitelist specific trusted origins. Never combine Access-Control-Allow-Origin: * with Access-Control-Allow-Credentials: ...</td>
+        </tr>
+        <tr>
+          <td>23</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>PERSIST-002</code></td>
+          <td>Persistence — Scheduled Task Creation</td>
+          <td>Malware Persistence</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1173</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(schtasks\s*/create|New-ScheduledTask|Register-ScheduledTask|at\.ex</code></td>
+          <td style="font-size:11px">N/A — Endpoint Security</td>
+          <td style="font-size:11px">T1053.005 – Scheduled Task</td>
+          <td style="font-size:11px">N/A</td>
+          <td style="font-size:11px;color:#1a5276">Audit scheduled tasks (Get-ScheduledTask). Remove unauthorized tasks. Monitor Event 4698 (scheduled task created) in Win...</td>
+        </tr>
+        <tr>
+          <td>24</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>AD-002</code></td>
+          <td>AD Attack — Kerberoasting / AS-REP Roasting</td>
+          <td>Active Directory Attacks</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1362</td>
+          <td><code style="font-size:11px">&quot;name&quot;: &quot;AD Attack — Kerberoasting / AS-REP Roasting&quot;,</code></td>
+          <td style="font-size:11px">N/A — Active Directory Security</td>
+          <td style="font-size:11px">T1558.003 – Kerberoasting</td>
+          <td style="font-size:11px">N/A</td>
+          <td style="font-size:11px;color:#1a5276">Use long (&gt;25 char) random passwords for service accounts. Enable AES-only Kerberos. Monitor Event 4769 (Kerberos TGS re...</td>
+        </tr>
+        <tr>
+          <td>25</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>AD-002</code></td>
+          <td>AD Attack — Kerberoasting / AS-REP Roasting</td>
+          <td>Active Directory Attacks</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1365</td>
+          <td><code style="font-size:11px">&quot;pattern&quot;: r&#x27;(GetUserSPNs|rubeus.*kerberoast|impacket.*GetNPUsers|AS-REP\s+Roast</code></td>
+          <td style="font-size:11px">N/A — Active Directory Security</td>
+          <td style="font-size:11px">T1558.003 – Kerberoasting</td>
+          <td style="font-size:11px">N/A</td>
+          <td style="font-size:11px;color:#1a5276">Use long (&gt;25 char) random passwords for service accounts. Enable AES-only Kerberos. Monitor Event 4769 (Kerberos TGS re...</td>
+        </tr>
+        <tr>
+          <td>26</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>AD-002</code></td>
+          <td>AD Attack — Kerberoasting / AS-REP Roasting</td>
+          <td>Active Directory Attacks</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1369</td>
+          <td><code style="font-size:11px">&quot;Kerberoasting or AS-REP Roasting tool indicators detected. &quot;</code></td>
+          <td style="font-size:11px">N/A — Active Directory Security</td>
+          <td style="font-size:11px">T1558.003 – Kerberoasting</td>
+          <td style="font-size:11px">N/A</td>
+          <td style="font-size:11px;color:#1a5276">Use long (&gt;25 char) random passwords for service accounts. Enable AES-only Kerberos. Monitor Event 4769 (Kerberos TGS re...</td>
+        </tr>
+        <tr>
+          <td>27</td>
+          <td><span style="background:#fd7e14;color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold">HIGH</span></td>
+          <td><code>CRYPTO-001</code></td>
+          <td>Weak Hashing — MD5 / SHA1 for Security</td>
+          <td>Cryptographic Failure</td>
+          <td><code>vulnerability_rules_engine.py</code></td>
+          <td>1571</td>
+          <td><code style="font-size:11px">scan_id=hashlib.md5(f&quot;{target}{datetime.now()}&quot;.encode()).hexdigest()[:8],</code></td>
+          <td style="font-size:11px">A02:2021 – Cryptographic Failures</td>
+          <td style="font-size:11px">T1040 – Network Sniffing</td>
+          <td style="font-size:11px">CWE-327</td>
+          <td style="font-size:11px;color:#1a5276">Use bcrypt/scrypt/Argon2id for passwords. Use SHA-256/SHA-3 for integrity. Use HMAC-SHA256 for authentication....</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
