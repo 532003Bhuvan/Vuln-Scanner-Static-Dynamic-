@@ -1098,6 +1098,7 @@ class DynamicFinding:
     owasp: str
     cwe: str
     confidence: str        # HIGH|MEDIUM|LOW
+    impact: str = "Unknown"  # Potential impact: Data Breach, System Compromise, Privilege Escalation, etc.
 
 
 @dataclass

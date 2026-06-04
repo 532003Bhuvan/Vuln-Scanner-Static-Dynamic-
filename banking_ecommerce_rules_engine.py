@@ -79,6 +79,7 @@ class RuleMatch:
     cwe: str
     nist_csf: str
     confidence: str
+    impact: str = "Unknown"  # Potential security impact
 
 
 @dataclass

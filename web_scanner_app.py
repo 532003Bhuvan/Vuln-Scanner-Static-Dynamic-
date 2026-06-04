@@ -168,13 +168,243 @@ def _collect_dynamic_doc_paths(docs_dir: str) -> list[str]:
   return out
 
 
+def _compute_finding_impact(check_id: str, category: str, severity: str) -> str:
+  """
+  Determine the potential impact of a security finding based on its check ID,
+  category, and severity level.
+  
+  Returns impact string like "Data Breach", "Privilege Escalation", etc.
+  """
+  check_id_upper = (check_id or "").upper()
+  category_lower = (category or "").lower()
+  severity_upper = (severity or "").upper()
+  
+  # Impact mapping by check ID / rule ID
+  impact_by_check = {
+    # SQL Injection variants
+    "SQL-001": "Data Breach, Unauthorized Access",
+    "SQL-002": "Data Breach, Data Manipulation",
+    "NOSQL-001": "Data Breach, Unauthorized Access",
+    # Authentication & Authorization
+    "AUTH-001": "Unauthorized Access",
+    "AUTH-002": "Account Takeover",
+    "AUTH-003": "Session Hijacking",
+    "AUTHZ-001": "Privilege Escalation",
+    "AUTHZ-002": "Unauthorized Resource Access",
+    # Cryptography
+    "CRYPT-001": "Data Breach, Confidentiality Loss",
+    "CRYPT-002": "Data Integrity Compromise",
+    "CRYPT-003": "Weak Password Compromise",
+    # Sensitive Data
+    "DATA-001": "Data Exposure, Privacy Violation",
+    "DATA-002": "PII Disclosure",
+    # OWASP / Attack vectors
+    "XSS-001": "Client-side code execution, Session theft",
+    "XSS-002": "Client-side code execution, Data theft",
+    "CSRF-001": "Unauthorized Action Execution",
+    "LDAP-001": "Data Breach, Authentication Bypass",
+    "XXE-001": "Data Breach, System Compromise",
+    "DESERIAL-001": "Remote Code Execution",
+    # Rate limiting
+    "RATELIMIT-001": "Brute Force Attack Success",
+    "RATELIMIT-002": "DoS Attack Success",
+    # Audit & Logging
+    "AUDIT-001": "Compliance Violation, Security Breach Concealment",
+    "AUDIT-002": "Forensic Evidence Loss",
+    # Injection attacks
+    "INJECT-001": "Remote Code Execution",
+    "INJECT-002": "System Compromise",
+    "INJECT-003": "Command Execution",
+    # Dynamic analysis checks
+    "DYNA-001": "Unauthorized Access",
+    "DYNA-002": "Privilege Escalation",
+    "DYNA-003": "Brute Force Attack Success",
+    "DYNA-004": "Data Breach, Privacy Violation",
+    "DYNA-005": "Unauthorized System Access",
+    "DYNA-006": "Security Breach Concealment",
+    "DYNA-007": "Unauthorized Action Execution",
+    "DYNA-008": "Cross-origin Attack Success",
+    "DYNA-009": "Data Exposure, Confidentiality Loss",
+    "DYNA-010": "Input-based Attack Success",
+    "DYNA-011": "Session Hijacking, Account Takeover",
+    "DYNA-012": "Third-party Compromise",
+    "DYNA-013": "Privilege Escalation",
+    "DYNA-014": "Security Bypass",
+    "DYNA-015": "Webhook Manipulation, Data Compromise",
+    "DYNA-016": "Component Compromise",
+    "DYNA-017": "Attacker-controlled Redirect",
+    "DYNA-018": "Secret Exposure, Account Compromise",
+    "DYNA-019": "Unauthorized Endpoint Access",
+    "DYNA-020": "Data Flow Compromise, Unauthorized Access",
+  }
+  
+  # Category-based impact mapping (fallback)
+  impact_by_category = {
+    "sql injection": "Data Breach, Unauthorized Access",
+    "authentication": "Unauthorized Access, Account Takeover",
+    "authorization": "Privilege Escalation",
+    "cryptography": "Data Exposure, Confidentiality Loss",
+    "sensitive data": "Data Breach, Privacy Violation",
+    "xss": "Client-side code execution, Session theft",
+    "csrf": "Unauthorized Action Execution",
+    "injection": "Remote Code Execution, System Compromise",
+    "deserialization": "Remote Code Execution",
+    "xxe": "Data Breach, System Compromise",
+    "ldap": "Data Breach, Authentication Bypass",
+    "rate limiting": "Brute Force Attack Success, DoS",
+    "audit logging": "Security Breach Concealment",
+    "secrets management": "Credential Exposure, Account Compromise",
+    "dynamic analysis": "Security Gap in Architecture Implementation",
+  }
+  
+  # Try exact check ID match first
+  if check_id_upper in impact_by_check:
+    return impact_by_check[check_id_upper]
+  
+  # Try category match
+  for cat_key, impact in impact_by_category.items():
+    if cat_key in category_lower:
+      return impact
+  
+  # Fallback based on severity
+  if severity_upper == "CRITICAL":
+    return "Critical System Compromise"
+  elif severity_upper == "HIGH":
+    return "Significant Security Risk"
+  elif severity_upper == "MEDIUM":
+    return "Moderate Security Risk"
+  else:
+    return "Information Security Issue"
+
+
+def _compute_user_friendly_impact(check_id: str, category: str, severity: str) -> str:
+  """
+  Generate a non-technical, user-friendly explanation of what could happen
+  if this vulnerability is exploited.
+  """
+  check_id_upper = (check_id or "").upper()
+  category_lower = (category or "").lower()
+  
+  # Non-technical impact explanations
+  user_friendly_impacts = {
+    # SQL Injection
+    "SQL-001": "Attackers could steal customer data, passwords, credit card information, or modify database records. They could also delete or corrupt your entire database.",
+    "SQL-002": "Attackers could change prices, delete orders, modify customer accounts, or commit fraud by manipulating your data.",
+    "NOSQL-001": "Attackers could steal sensitive information from your database without proper authorization.",
+    
+    # Authentication
+    "AUTH-001": "Unauthorized users could access sensitive areas without logging in, seeing information they shouldn't see.",
+    "AUTH-002": "Attackers could take over customer accounts and impersonate them, access their data, or make transactions in their name.",
+    "AUTH-003": "Attackers could hijack an active user session and pretend to be that user without needing their password.",
+    
+    # Authorization
+    "AUTHZ-001": "Regular users could gain admin powers and do things they shouldn't be able to do, like delete data or access sensitive features.",
+    "AUTHZ-002": "Users could access other people's private information, orders, or accounts they shouldn't have access to.",
+    
+    # Cryptography
+    "CRYPT-001": "Sensitive information like passwords or credit cards could be exposed if stored without encryption.",
+    "CRYPT-002": "Attackers could change important data without anyone knowing it was modified.",
+    "CRYPT-003": "Weak password encryption means attackers could easily guess or crack user passwords.",
+    
+    # Sensitive Data
+    "DATA-001": "Private customer information (names, emails, addresses) could be exposed publicly.",
+    "DATA-002": "Personal identification information could be stolen and used for identity theft.",
+    
+    # XSS
+    "XSS-001": "Attackers could inject malicious code that runs in your browser, stealing cookies, passwords, or redirecting you to fake websites.",
+    "XSS-002": "Attackers could steal your session information and pretend to be you.",
+    
+    # CSRF
+    "CSRF-001": "Attackers could trick you into performing actions you didn't intend to do, like transferring money or deleting data.",
+    
+    # Injection
+    "INJECT-001": "Attackers could run malicious code on your server, potentially taking complete control of your system.",
+    "INJECT-002": "Attackers could take over your entire system and install malware or ransomware.",
+    "INJECT-003": "Attackers could execute dangerous system commands and compromise your server.",
+    
+    # Rate Limiting
+    "RATELIMIT-001": "Attackers could repeatedly try passwords until they guess the correct one and break into accounts.",
+    "RATELIMIT-002": "Attackers could overwhelm your system with requests, making it unavailable to legitimate users.",
+    
+    # Audit
+    "AUDIT-001": "When a security breach happens, you won't have records to investigate what happened or who did it.",
+    "AUDIT-002": "You'll lose the ability to track who accessed what data, making investigations impossible.",
+    
+    # Dynamic Analysis
+    "DYNA-001": "Users could access the system without proper authentication, seeing data they shouldn't see.",
+    "DYNA-002": "Regular users could gain higher privileges and perform actions only admins should be able to do.",
+    "DYNA-003": "Attackers could continuously guess passwords until they break into accounts.",
+    "DYNA-004": "Sensitive customer data could be exposed due to missing security controls.",
+    "DYNA-005": "Attackers could bypass security measures and access your internal systems.",
+    "DYNA-006": "Security breaches might go undetected because there are no logs to review.",
+    "DYNA-007": "Attackers could trick users into performing unwanted actions.",
+    "DYNA-008": "Attackers from other websites could interact with your application in unexpected ways.",
+    "DYNA-009": "Sensitive information could be exposed to people who shouldn't see it.",
+    "DYNA-010": "User inputs are not properly validated, allowing attackers to do unexpected things.",
+    "DYNA-011": "Attackers could take over user sessions or compromise their accounts.",
+    "DYNA-012": "Third-party services you depend on could be compromised, affecting your security.",
+    "DYNA-013": "Users could gain more power than they should have, performing restricted actions.",
+    "DYNA-014": "Attackers could bypass security controls you thought were protecting your system.",
+    "DYNA-015": "Attackers could manipulate payment notifications and commit fraud.",
+    "DYNA-016": "Parts of your system could be compromised if not properly isolated.",
+    "DYNA-017": "Attackers could redirect users to fake websites that look like yours.",
+    "DYNA-018": "Passwords and API keys could be exposed, allowing attackers to break into accounts.",
+    "DYNA-019": "Hidden API endpoints could be found and exploited by attackers.",
+    "DYNA-020": "Data could flow to unintended places, exposing it to unauthorized access.",
+  }
+  
+  # Category-based user-friendly explanations
+  category_friendly = {
+    "sql injection": "Attackers could steal or modify your database, potentially exposing customer information.",
+    "authentication": "Users could bypass login or impersonate others without credentials.",
+    "authorization": "Regular users could gain unauthorized access to admin features or other people's data.",
+    "cryptography": "Sensitive information could be exposed or modified without encryption protection.",
+    "sensitive data": "Private customer information could leak publicly.",
+    "xss": "Attackers could inject malicious code that steals your information or redirects you to fake sites.",
+    "csrf": "You could be tricked into performing unwanted actions without realizing it.",
+    "injection": "Attackers could run dangerous code on the server, taking complete control.",
+    "deserialization": "Attackers could execute malicious code through specially crafted data.",
+    "xxe": "Attackers could read sensitive files or crash your system.",
+    "ldap": "Attackers could bypass authentication and access directory information.",
+    "rate limiting": "Attackers could repeatedly try to break in, or overload your system.",
+    "audit logging": "You wouldn't be able to investigate or prove what happened during a security incident.",
+    "secrets management": "Passwords and API keys could be exposed, allowing account takeovers.",
+    "pci-dss": "Credit card information could be exposed, violating payment industry regulations.",
+    "dynamic analysis": "The application doesn't match its documented security architecture.",
+  }
+  
+  # Try exact check ID match first
+  if check_id_upper in user_friendly_impacts:
+    return user_friendly_impacts[check_id_upper]
+  
+  # Try category match
+  for cat_key, explanation in category_friendly.items():
+    if cat_key in category_lower:
+      return explanation
+  
+  # Fallback based on severity
+  if severity.upper() == "CRITICAL":
+    return "This is a critical security issue that could lead to complete system compromise, data theft, or unauthorized access. Fix this immediately."
+  elif severity.upper() == "HIGH":
+    return "This is a serious security issue that attackers could exploit to steal data or gain unauthorized access. Fix this as soon as possible."
+  elif severity.upper() == "MEDIUM":
+    return "This is a moderate security issue that could potentially be exploited. Plan to fix this in your next update."
+  else:
+    return "This is a minor security issue worth noting and fixing when you have time."
+
+
 def _convert_dynamic_finding_to_rule_match(finding) -> RuleMatch:
   """Convert a dynamic finding into RuleMatch so report UI can render both uniformly."""
+  check_id = getattr(finding, "check_id", getattr(finding, "finding_id", "DYNA-000"))
+  category = getattr(finding, "category", "Dynamic Analysis")
+  severity = getattr(finding, "severity", "MEDIUM")
+  impact = _compute_finding_impact(check_id, category, severity)
+  
   return RuleMatch(
-    rule_id=getattr(finding, "check_id", getattr(finding, "finding_id", "DYNA-000")),
+    rule_id=check_id,
     rule_name=getattr(finding, "check_name", getattr(finding, "title", "Dynamic Analysis Finding")),
-    category=getattr(finding, "category", "Dynamic Analysis"),
-    severity=getattr(finding, "severity", "MEDIUM"),
+    category=category,
+    severity=severity,
     file_path=getattr(finding, "code_file", "(dynamic-analysis)"),
     line_number=int(getattr(finding, "code_line", 0) or 0),
     line_content=getattr(finding, "title", "Architecture-code security gap"),
@@ -186,6 +416,7 @@ def _convert_dynamic_finding_to_rule_match(finding) -> RuleMatch:
     cwe=getattr(finding, "cwe", "N/A"),
     nist_csf="ID.RA-01",
     confidence=getattr(finding, "confidence", "MEDIUM"),
+    impact=impact,
   )
 
 
@@ -638,9 +869,9 @@ REPORT_HTML = """<!DOCTYPE html>
              text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;
              text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
     thead th:hover{color:#f0f6fc}
-    tbody tr{border-top:1px solid #21262d;transition:.15s}
+    tbody tr{border-top:1px solid #21262d;transition:.15s;height:auto}
     tbody tr:hover td{background:rgba(88,166,255,.04)}
-        td{padding:10px 12px;font-size:12px;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+        td{padding:8px 10px;font-size:12px;vertical-align:top;overflow-wrap:break-word;word-break:break-word;white-space:normal}
     td code{background:#0d1117;border:1px solid #30363d;border-radius:3px;
             padding:1px 5px;font-family:monospace;font-size:11px;color:#79c0ff}
     .sev-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;
@@ -650,11 +881,31 @@ REPORT_HTML = """<!DOCTYPE html>
     .sev-MEDIUM  {background:rgba(210,153,34,.2);color:#d29922}
     .sev-LOW     {background:rgba(63,185,80,.2); color:#3fb950}
     .sev-INFO    {background:rgba(139,148,158,.2);color:#8b949e}
-    .col-severity{width:96px}
-    .col-issue{width:220px}
-    .col-file{width:220px}
-    .col-line{width:72px}
-    .col-confidence{width:100px}
+    .col-severity{width:80px;min-width:80px}
+    .col-issue{width:180px;min-width:180px}
+    .col-file{width:200px;min-width:200px}
+    .col-line{width:50px;min-width:50px}
+    .col-confidence{width:80px;min-width:80px}
+    .col-impact{width:140px;min-width:140px}
+    .col-language{width:90px;min-width:90px}
+    .col-attack{width:140px;min-width:140px}
+    .col-impact-text{width:280px;min-width:280px}
+    .col-remediation{width:240px;min-width:240px}
+    .lang-badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap}
+    .impact-cell{color:#39d0ff;font-size:12px;font-weight:600;line-height:1.4;white-space:normal;word-break:break-word;overflow-wrap:break-word}
+    .attack-badge{display:inline-block;background:rgba(121,192,255,.15);border:1px solid rgba(121,192,255,.35);
+                  color:#79c0ff;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;
+                  white-space:nowrap;line-height:1.3}
+    .impact-explanation{color:#c9d1d9;font-size:12px;line-height:1.5;margin:2px 0;
+                       padding:6px;background:rgba(48,54,61,.3);border-left:2px solid #79c0ff;
+                       border-radius:4px;white-space:normal;word-break:break-word;overflow-wrap:break-word}
+    .findings-section{background:#0d1117;border:1px solid #30363d;border-radius:10px;
+                      padding:20px 24px;margin-bottom:24px;animation:rise .75s ease both}
+    .findings-section:nth-child(1){animation-delay:.1s}
+    .findings-section:nth-child(2){animation-delay:.2s}
+    .section-header{font-size:16px;font-weight:700;color:#f0f6fc;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+    .section-desc{font-size:12px;color:#8b949e;margin-bottom:16px;line-height:1.4}
+    .findings-table{width:100%;border-collapse:collapse;table-layout:auto;min-width:1200px}
     .finding-title{font-weight:700;color:#f0f6fc;display:block;margin-bottom:3px}
     .finding-rule{font-size:11px;color:#8b949e}
     .src-badge{display:inline-block;margin-top:6px;padding:1px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
@@ -798,8 +1049,6 @@ REPORT_HTML = """<!DOCTYPE html>
     </div>
 
     <div class="tbl-controls">
-      <span class="src-badge src-static">Static Findings</span>
-      <span class="src-badge src-dynamic">Dynamic Findings</span>
       <select class="tbl-ctrl" id="sevFilter" onchange="filterTable()">
         <option value="">All Severities</option>
         <option value="CRITICAL">Critical</option>
@@ -811,28 +1060,11 @@ REPORT_HTML = """<!DOCTYPE html>
         <option value="">All Categories</option>
       </select>
       <input class="tbl-ctrl" id="searchBox" type="text"
-             placeholder="Search file, rule, code..." oninput="filterTable()">
+             placeholder="Search issue, file, or impact..." oninput="filterTable()">
     </div>
 
-    <div class="tbl-wrap">
-      <table id="findingsTable">
-        <thead>
-          <tr>
-            <th class="col-severity" onclick="sortTable(0)">Severity</th>
-            <th class="col-issue" onclick="sortTable(1)">Issue</th>
-            <th class="col-file" onclick="sortTable(2)">File</th>
-            <th class="col-line" onclick="sortTable(3)">Line</th>
-            <th class="col-confidence" onclick="sortTable(4)">Confidence</th>
-            <th>What It Means</th>
-            <th>Recommended Fix</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          {{ findings_html | safe }}
-        </tbody>
-      </table>
-      <div class="no-results" id="noResults">No findings match the current filter.</div>
-    </div>
+    <!-- Findings are now rendered as separate static and dynamic tables -->
+    {{ findings_html | safe }}
   </div>
 
 </div><!-- /content -->
@@ -852,7 +1084,7 @@ function filterTable() {
   const sev  = document.getElementById('sevFilter').value;
   const cat  = document.getElementById('catFilter').value;
   const q    = document.getElementById('searchBox').value.toLowerCase();
-  const rows = document.querySelectorAll('#tableBody tr');
+  const rows = document.querySelectorAll('.findings-section tbody tr');
   let visible = 0;
 
   rows.forEach(row => {
@@ -866,25 +1098,31 @@ function filterTable() {
     if (show) visible++;
   });
 
-  document.getElementById('noResults').style.display = visible ? 'none' : 'block';
+  // Show/hide sections if they have no visible rows
+  document.querySelectorAll('.findings-section').forEach(section => {
+    const visibleRows = section.querySelectorAll('tbody tr[style=""]').length;
+    section.style.display = visibleRows > 0 ? '' : 'none';
+  });
 }
 
 // ── Table sorting ────────────────────────────────────────────────────────────
 let sortDir = {};
 function sortTable(col) {
-  const tbody = document.getElementById('tableBody');
-  const rows  = Array.from(tbody.querySelectorAll('tr'));
-  const dir   = sortDir[col] = -(sortDir[col] || -1);
-  const SEV_ORD = {CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3,INFO:4};
+  // Sort within each section separately
+  document.querySelectorAll('.findings-section tbody').forEach(tbody => {
+    const rows  = Array.from(tbody.querySelectorAll('tr'));
+    const dir   = sortDir[col] = -(sortDir[col] || -1);
+    const SEV_ORD = {CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3,INFO:4};
 
-  rows.sort((a, b) => {
-    let av = a.cells[col]?.textContent.trim() || '';
-    let bv = b.cells[col]?.textContent.trim() || '';
-    if (col === 0) { av = SEV_ORD[av] ?? 9; bv = SEV_ORD[bv] ?? 9; return dir*(av-bv); }
-    if (col === 3) return dir*((parseInt(av)||0) - ((parseInt(bv)||0)));
-    return dir * av.localeCompare(bv);
+    rows.sort((a, b) => {
+      let av = a.cells[col]?.textContent.trim() || '';
+      let bv = b.cells[col]?.textContent.trim() || '';
+      if (col === 0) { av = SEV_ORD[av] ?? 9; bv = SEV_ORD[bv] ?? 9; return dir*(av-bv); }
+      if (col === 3) return dir*((parseInt(av)||0) - ((parseInt(bv)||0)));
+      return dir * av.localeCompare(bv);
+    });
+    rows.forEach(r => tbody.appendChild(r));
   });
-  rows.forEach(r => tbody.appendChild(r));
 }
 
 // ── JSON download ────────────────────────────────────────────────────────────
@@ -1577,6 +1815,34 @@ def infer_attack_types(finding: RuleMatch) -> str:
   return ", ".join(dict.fromkeys(attack_types))
 
 
+def get_language_and_color(file_path: str) -> tuple:
+  """Detect programming language from file extension and return color."""
+  ext = (file_path or "").lower().split('.')[-1]
+  languages = {
+    "py": ("Python", "#3776ab"),
+    "js": ("JavaScript", "#f7df1e"),
+    "ts": ("TypeScript", "#3178c6"),
+    "jsx": ("JavaScript", "#f7df1e"),
+    "tsx": ("TypeScript", "#3178c6"),
+    "java": ("Java", "#007396"),
+    "php": ("PHP", "#777bb4"),
+    "go": ("Go", "#00add8"),
+    "rb": ("Ruby", "#cc342d"),
+    "cs": ("C#", "#239120"),
+    "sh": ("Bash", "#4eaa25"),
+    "html": ("HTML", "#e34c26"),
+    "jinja2": ("Jinja2", "#b41717"),
+    "j2": ("Jinja2", "#b41717"),
+    "json": ("JSON", "#292929"),
+    "yml": ("YAML", "#cb171e"),
+    "yaml": ("YAML", "#cb171e"),
+    "conf": ("Config", "#8b949e"),
+    "env": ("Environment", "#8b949e"),
+    "log": ("Log", "#6e7681"),
+    "txt": ("Text", "#8b949e"),
+  }
+  return languages.get(ext, ("Unknown", "#6e7681"))
+
 def infer_finding_source(finding: RuleMatch) -> str:
   """Classify finding source to style static and dynamic rows differently."""
   rule_id = (finding.rule_id or "").upper()
@@ -1588,46 +1854,140 @@ def infer_finding_source(finding: RuleMatch) -> str:
 
 
 def findings_table_html(result: ScanResult) -> str:
-    """Generate the <tbody> rows for the findings table."""
+    """Generate separate tables for static and dynamic findings."""
     if not result.findings:
         return (
-            '<tr><td colspan="7" style="text-align:center;padding:32px;color:#8b949e">'
-            "No vulnerabilities detected.</td></tr>"
+            '<div style="text-align:center;padding:32px;color:#8b949e">'
+            "No vulnerabilities detected.</div>"
         )
 
-    rows = []
+    # Separate findings by source
+    static_findings = []
+    dynamic_findings = []
+    
     for f in result.findings:
-        sev_class = f"sev-{f.severity}"
         source = infer_finding_source(f)
-        source_label = "Dynamic" if source == "dynamic" else "Static"
-        file_display = f.file_path.replace("\\", "/")
-        attack_types = infer_attack_types(f)
-        description = f.description[:220] + ("..." if len(f.description) > 220 else "")
-        remediation = f.remediation[:220] + ("..." if len(f.remediation) > 220 else "")
-        issue_html = (
-            f'<span class="finding-title">{_html.escape(f.rule_name)}</span>'
-            f'<span class="finding-rule">{_html.escape(f.rule_id)} · {_html.escape(f.category)}</span>'
-            f'<span class="src-badge src-{source}">{source_label}</span>'
+        if source == "dynamic":
+            dynamic_findings.append(f)
+        else:
+            static_findings.append(f)
+    
+    html_output = []
+    
+    # Static findings section
+    if static_findings:
+        html_output.append(
+            '<div class="findings-section">'
+            '<h3 class="section-header">🔍 Static Code Analysis Findings</h3>'
+            '<p class="section-desc">Issues detected by scanning your source code</p>'
+            '<div class="tbl-wrap">'
+            '<table class="findings-table">'
+            '<thead><tr>'
+            '<th class="col-severity">Severity</th>'
+            '<th class="col-issue">Issue</th>'
+            '<th class="col-file">File</th>'
+            '<th class="col-language">Language</th>'
+            '<th class="col-line">Line</th>'
+            '<th class="col-confidence">Confidence</th>'
+            '<th class="col-impact">Business Impact</th>'
+            '<th class="col-impact-text">What Could Happen</th>'
+            '<th class="col-remediation">How to Fix</th>'
+            '</tr></thead>'
+            '<tbody>'
         )
-        file_html = (
-            f'<code>{_html.escape(file_display)}</code>'
-            f'<div class="subtle">OWASP: {_html.escape(f.owasp)}</div>'
+        
+        for f in static_findings:
+            sev_class = f"sev-{f.severity}"
+            file_display = f.file_path.replace("\\", "/")
+            description = f.description[:200] + ("..." if len(f.description) > 200 else "")
+            remediation = f.remediation[:200] + ("..." if len(f.remediation) > 200 else "")
+            user_friendly = _compute_user_friendly_impact(f.rule_id, f.category, f.severity)
+            lang_name, lang_color = get_language_and_color(f.file_path)
+            
+            issue_html = (
+                f'<span class="finding-title">{_html.escape(f.rule_name)}</span>'
+                f'<span class="finding-rule">{_html.escape(f.rule_id)} · {_html.escape(f.category)}</span>'
+            )
+            file_html = f'<code>{_html.escape(file_display)}</code>'
+            lang_html = f'<span class="lang-badge" style="background-color:{lang_color}">{_html.escape(lang_name)}</span>'
+            
+            html_output.append(
+                f'<tr data-severity="{_html.escape(f.severity)}" '
+                f'data-category="{_html.escape(f.category)}" '
+                f'data-source="static" class="source-static">'
+                f'<td><span class="sev-badge {sev_class}">{_html.escape(f.severity)}</span></td>'
+                f"<td>{issue_html}</td>"
+                f"<td>{file_html}</td>"
+                f"<td>{lang_html}</td>"
+                f"<td>{f.line_number}</td>"
+                f"<td>{_html.escape(f.confidence)}</td>"
+                f'<td><div class="impact-cell"><strong>{_html.escape(f.category)}</strong></div></td>'
+                f"<td><div class='impact-explanation'>{_html.escape(user_friendly)}</div></td>"
+                f"<td>{_html.escape(remediation)}</td>"
+                "</tr>"
+            )
+        
+        html_output.append('</tbody></table></div></div>')
+    
+    # Dynamic findings section
+    if dynamic_findings:
+        html_output.append(
+            '<div class="findings-section" style="margin-top:32px">'
+            '<h3 class="section-header">🎯 Dynamic Analysis Findings</h3>'
+            '<p class="section-desc">Security gaps found by comparing your architecture documentation with actual implementation</p>'
+            '<div class="tbl-wrap">'
+            '<table class="findings-table">'
+            '<thead><tr>'
+            '<th class="col-severity">Severity</th>'
+            '<th class="col-issue">Security Gap</th>'
+            '<th class="col-file">Location</th>'
+            '<th class="col-language">Language</th>'
+            '<th class="col-line">Line</th>'
+            '<th class="col-confidence">Confidence</th>'
+            '<th class="col-impact">Business Impact</th>'
+            '<th class="col-attack">Attack Type</th>'
+            '<th class="col-impact-text">Real-World Impact</th>'
+            '<th class="col-remediation">Recommendation</th>'
+            '</tr></thead>'
+            '<tbody>'
         )
-
-        rows.append(
-            f'<tr data-severity="{_html.escape(f.severity)}" '
-            f'data-category="{_html.escape(f.category)}" '
-            f'data-source="{source}" class="source-{source}">'
-            f'<td><span class="sev-badge {sev_class}">{_html.escape(f.severity)}</span></td>'
-            f"<td>{issue_html}</td>"
-            f"<td>{file_html}</td>"
-            f"<td>{f.line_number}</td>"
-            f"<td>{_html.escape(f.confidence)}</td>"
-            f"<td><div class=\"subtle\" style=\"margin-bottom:4px\">Attack types: {_html.escape(attack_types)}</div>{_html.escape(description)}<div class=\"subtle\">MITRE: {_html.escape(f.mitre_attack)} · CWE: {_html.escape(f.cwe)}</div></td>"
-            f"<td>{_html.escape(remediation)}</td>"
-            "</tr>"
-        )
-    return "\n".join(rows)
+        
+        for f in dynamic_findings:
+            sev_class = f"sev-{f.severity}"
+            file_display = f.file_path.replace("\\", "/")
+            description = f.description[:200] + ("..." if len(f.description) > 200 else "")
+            remediation = f.remediation[:200] + ("..." if len(f.remediation) > 200 else "")
+            attack_types = infer_attack_types(f)
+            user_friendly = _compute_user_friendly_impact(f.rule_id, f.category, f.severity)
+            lang_name, lang_color = get_language_and_color(f.file_path)
+            
+            issue_html = (
+                f'<span class="finding-title">{_html.escape(f.rule_name)}</span>'
+                f'<span class="finding-rule">{_html.escape(f.rule_id)}</span>'
+            )
+            file_html = f'<code>{_html.escape(file_display)}</code>'
+            lang_html = f'<span class="lang-badge" style="background-color:{lang_color}">{_html.escape(lang_name)}</span>'
+            
+            html_output.append(
+                f'<tr data-severity="{_html.escape(f.severity)}" '
+                f'data-category="{_html.escape(f.category)}" '
+                f'data-source="dynamic" class="source-dynamic">'
+                f'<td><span class="sev-badge {sev_class}">{_html.escape(f.severity)}</span></td>'
+                f"<td>{issue_html}</td>"
+                f"<td>{file_html}</td>"
+                f"<td>{lang_html}</td>"
+                f"<td>{f.line_number}</td>"
+                f"<td>{_html.escape(f.confidence)}</td>"
+                f'<td><div class="impact-cell"><strong>{_html.escape(f.category)}</strong></div></td>'
+                f'<td><div class="attack-badge">{_html.escape(attack_types)}</div></td>'
+                f"<td><div class='impact-explanation'>{_html.escape(user_friendly)}</div></td>"
+                f"<td>{_html.escape(remediation)}</td>"
+                "</tr>"
+            )
+        
+        html_output.append('</tbody></table></div></div>')
+    
+    return "\n".join(html_output)
 
 
 def category_chart_html(result: ScanResult) -> str:
